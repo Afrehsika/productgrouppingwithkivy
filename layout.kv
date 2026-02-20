@@ -1,0 +1,239 @@
+#:kivy 2.0.0
+#:import HexColor kivy.utils.get_color_from_hex
+
+# Modern Color Palette
+#:set BG_DARK HexColor('#121212')
+#:set BG_PANEL HexColor('#1E1E1E')
+#:set ACCENT_COLOR HexColor('#BB86FC')
+#:set TEXT_PRIMARY HexColor('#FFFFFF')
+#:set TEXT_SECONDARY HexColor('#B0B0B0')
+#:set CARD_BG HexColor('#2C2C2C')
+#:set SIDEBAR_BG HexColor('#1F1F1F')
+
+<CellLabel>:
+    canvas.before:
+        Color:
+            rgba: self.bg_color if self.bg_color else [0, 0, 0, 0]
+        Rectangle:
+            pos: self.pos
+            size: self.size
+        # Subtle separator
+        Color:
+            rgba: 0.3, 0.3, 0.3, 0.5
+        Line:
+            points: [self.x, self.y, self.width + self.x, self.y]
+    color: TEXT_PRIMARY
+    text_size: self.size
+    halign: 'left'
+    valign: 'middle'
+    padding_x: 15
+    font_size: '14sp'
+
+<RoundedButton>:
+    background_color: 0, 0, 0, 0
+    bg_color: ACCENT_COLOR
+    canvas.before:
+        Color:
+            rgba: self.bg_color
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [6,]
+    color: BG_DARK
+    font_size: '14sp'
+    bold: True
+    on_press: self.bg_color = [self.bg_color[0]*0.8, self.bg_color[1]*0.8, self.bg_color[2]*0.8, 1]
+    on_release: self.bg_color = ACCENT_COLOR
+
+<StatsCard@BoxLayout>:
+    title: ""
+    value: ""
+    icon: ""
+    orientation: 'vertical'
+    padding: 15
+    spacing: 5
+    canvas.before:
+        Color:
+            rgba: CARD_BG
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [8,]
+    
+    Label:
+        text: root.title
+        font_size: '12sp'
+        color: TEXT_SECONDARY
+        size_hint_y: None
+        height: 20
+        halign: 'left'
+        text_size: self.size
+
+    Label:
+        text: root.value
+        font_size: '22sp'
+        bold: True
+        color: TEXT_PRIMARY
+        halign: 'left'
+        text_size: self.size
+        valign: 'middle'
+
+<MainLayout>:
+    data_grid: data_grid_placeholder
+    orientation: 'horizontal'
+    
+    canvas.before:
+        Color:
+            rgba: BG_DARK
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    # Sidebar
+    BoxLayout:
+        orientation: 'vertical'
+        size_hint_x: None
+        width: 250
+        padding: 20
+        spacing: 20
+        canvas.before:
+            Color:
+                rgba: SIDEBAR_BG
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        
+        # Logo Area
+        Label:
+            text: "PizzaMan"
+            font_size: '28sp'
+            bold: True
+            color: ACCENT_COLOR
+            size_hint_y: None
+            height: 60
+            halign: 'center'
+
+        # Separator
+        Widget:
+            size_hint_y: None
+            height: 1
+            canvas:
+                Color:
+                    rgba: 0.5, 0.5, 0.5, 0.2
+                Rectangle:
+                    pos: self.x, self.y
+                    size: self.width, 1
+
+        # Navigation
+        BoxLayout:
+            orientation: 'vertical'
+            spacing: 15
+            size_hint_y: 1
+            
+            RoundedButton:
+                text: "Upload File"
+                size_hint_y: None
+                height: 50
+                on_release: root.show_load()
+            
+            RoundedButton:
+                text: "Download Report"
+                bg_color: HexColor('#03DAC6')
+                size_hint_y: None
+                height: 50
+                on_release: root.show_save()
+
+            Widget: # Spacer
+                size_hint_y: 1
+
+        Label:
+            text: "v 1.0.0"
+            color: TEXT_SECONDARY
+            font_size: '10sp'
+            size_hint_y: None
+            height: 20
+
+    # Main Content
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 30
+        spacing: 30
+
+        # Header & Stats
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: 100
+            spacing: 20
+
+            # File Info
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.4
+                Label:
+                    text: "Current File"
+                    color: TEXT_SECONDARY
+                    font_size: '12sp'
+                    text_size: self.size
+                    halign: 'left'
+                Label:
+                    text: root.file_info_text
+                    color: TEXT_PRIMARY
+                    font_size: '18sp'
+                    bold: True
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'top'
+
+            # Stats Cards
+            StatsCard:
+                title: "Total Items"
+                value: root.total_count_text
+            
+            StatsCard:
+                title: "Unique Products"
+                value: root.unique_products_text
+
+        # Data Grid Container
+        BoxLayout:
+            orientation: 'vertical'
+            canvas.before:
+                Color:
+                    rgba: CARD_BG
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [8,]
+            
+            # Grid Header
+            BoxLayout:
+                size_hint_y: None
+                height: 40
+                padding: [15, 0]
+                canvas.before:
+                    Color:
+                        rgba: 0.2, 0.2, 0.2, 1
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [8, 8, 0, 0]
+                Label:
+                    text: "Product Distribution"
+                    bold: True
+                    color: TEXT_PRIMARY
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+
+            RecycleView:
+                id: data_grid_placeholder
+                viewclass: 'CellLabel'
+                bar_width: 10
+                scroll_type: ['bars', 'content']
+                RecycleGridLayout:
+                    default_size: None, dp(40)
+                    default_size_hint: 1, None
+                    size_hint_y: None
+                    height: self.minimum_height
+                    cols: 1 
+                    spacing: 0

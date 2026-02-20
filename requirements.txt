@@ -1,0 +1,4 @@
+kivy[base]
+pandas
+openpyxl
+plyer

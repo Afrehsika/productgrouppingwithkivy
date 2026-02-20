@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv_stable/
+
+# Build and Dist
+build/
+dist/
+*.spec
+
+# Excel data files (generated)
+grouped_products.xlsx
+output.txt
+
+# OS
+.DS_Store
+Thumbs.db
